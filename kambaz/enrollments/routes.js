@@ -12,27 +12,27 @@ export default function EnrollmentsRoutes(app, db) {
     return currentUser;
   };
 
-  const findEnrollmentsForCourse = (req, res) => {
+  const findEnrollmentsForCourse = async (req, res) => {
     const { courseId } = req.params;
-    const enrollments = dao.findEnrollmentsForCourse(courseId);
+    const enrollments = await dao.findEnrollmentsForCourse(courseId);
     res.json(enrollments);
   };
 
-  const enroll = (req, res) => {
+  const enroll = async (req, res) => {
     const { courseId } = req.params;
     const currentUser = ensureCurrentUser(req, res);
     if (!currentUser) return;
 
-    const enrollment = dao.enrollUserInCourse(currentUser._id, courseId);
+    const enrollment = await dao.enrollUserInCourse(currentUser._id, courseId);
     res.json(enrollment);
   };
 
-  const unenroll = (req, res) => {
+  const unenroll = async (req, res) => {
     const { courseId } = req.params;
     const currentUser = ensureCurrentUser(req, res);
     if (!currentUser) return;
 
-    const status = dao.unenrollUserFromCourse(currentUser._id, courseId);
+    const status = await dao.unenrollUserFromCourse(currentUser._id, courseId);
     res.send(status);
   };
 

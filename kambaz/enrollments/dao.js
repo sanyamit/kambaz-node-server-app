@@ -1,36 +1,49 @@
-import { v4 as uuidv4 } from "uuid";
+import model from "./model.js";
+
+export async function findCoursesForUser(userId) {
+  const enrollments = await model.find({ user: userId }).populate("course");
+  return enrollments.map((enrollment) => enrollment.course);
+ }
+ 
+
 export default function EnrollmentsDao(db) {
-  function findEnrollment(userId, courseId) {
-    const { enrollments } = db;
-    return enrollments.find(
-      (enrollment) => enrollment.user === userId && enrollment.course === courseId,
-    );
-  }
 
-  function findEnrollmentsForCourse(courseId) {
-    const { enrollments } = db;
-    return enrollments.filter((enrollment) => enrollment.course === courseId);
-  }
+ async function findCoursesForUser(userId) {
+   const enrollments = await model.find({ user: userId }).populate("course");
+   return enrollments.map((enrollment) => enrollment.course);
+ }
 
-  function enrollUserInCourse(userId, courseId) {
-    const { enrollments } = db;
-    const existingEnrollment = findEnrollment(userId, courseId);
-    if (existingEnrollment) {
-      return existingEnrollment;
-    }
-    const newEnrollment = { _id: uuidv4(), user: userId, course: courseId };
-    enrollments.push(newEnrollment);
-    return newEnrollment;
-  }
+ async function findUsersForCourse(courseId) {
+   const enrollments = await model.find({ course: courseId }).populate("user");
+   return enrollments.map((enrollment) => enrollment.user);
+ }
 
-  function unenrollUserFromCourse(userId, courseId) {
-    const { enrollments } = db;
-    const initialLength = enrollments.length;
-    db.enrollments = enrollments.filter(
-      (enrollment) => !(enrollment.user === userId && enrollment.course === courseId),
-    );
-    return db.enrollments.length !== initialLength;
-  }
+ function findEnrollmentsForCourse(courseId) {
+   return model.find({ course: courseId });
+ }
 
-  return { findEnrollment, findEnrollmentsForCourse, enrollUserInCourse, unenrollUserFromCourse };
+ function enrollUserInCourse(userId, courseId) {
+  return model.create({
+    user: userId,
+    course: courseId,
+    _id: `${userId}-${courseId}`,
+  });
+}
+function unenrollUserFromCourse(user, course) {
+  return model.deleteOne({ user, course });
+}
+
+ function unenrollAllUsersFromCourse(courseId) {
+  return model.deleteMany({ course: courseId });
+}
+
+
+ return {
+   findCoursesForUser,
+   findUsersForCourse,
+   findEnrollmentsForCourse,
+   enrollUserInCourse,
+   unenrollUserFromCourse,
+   unenrollAllUsersFromCourse,
+ };
 }
